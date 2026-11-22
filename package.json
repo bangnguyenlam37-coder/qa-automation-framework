@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "test:web": "cucumber-js"
+    "test:web": "cucumber-js",
+    "test:mobile": "wdio run mobile/wdio.conf.ts"
   },
   "engines": {
     "node": ">=22.0.0"
@@ -13,6 +14,14 @@
     "@cucumber/cucumber": "^11",
     "playwright": "^1",
     "ts-node": "^10",
-    "@types/node": "^22"
+    "@types/node": "^22",
+    "@wdio/cli": "^9",
+    "@wdio/cucumber-framework": "^9",
+    "@wdio/appium-service": "^9",
+    "@wdio/junit-reporter": "^9",
+    "@wdio/spec-reporter": "^9",
+    "appium": "^2",
+    "appium-uiautomator2-driver": "^3",
+    "webdriverio": "^9"
   }
 }
