@@ -130,7 +130,7 @@ module.exports = {
 }
 ```
 
-- [ ] **Step 3: Add devDependencies and script, then run to confirm RED**
+- [ ] **Step 4: Add devDependencies and script, then run to confirm RED**
 
 Add devDependencies: `@cucumber/cucumber`, `playwright`, `ts-node`, `@types/node`.
 Add script: `"test:web": "cucumber-js"`.
@@ -139,28 +139,28 @@ Run: `npm install && npx playwright install --with-deps chromium`
 Run: `npm run test:web`
 Expected: FAILS — Cucumber reports the 3 steps as "undefined" (no step definitions exist yet).
 
-- [ ] **Step 4: Implement `web/support/world.ts`**
+- [ ] **Step 5: Implement `web/support/world.ts`**
 
 Export `CustomWorld` extending `@cucumber/cucumber`'s `World`, with a public `page!: Page` property (assigned in hooks). Register it with `setWorldConstructor(CustomWorld)`.
 
-- [ ] **Step 5: Implement `web/support/hooks.ts`**
+- [ ] **Step 6: Implement `web/support/hooks.ts`**
 
 `Before` hook: launch `chromium.launch({ headless: true })`, create a new page, assign to `this.page`. `After` hook: close the browser launched in `Before`.
 
-- [ ] **Step 6: Implement `web/pages/LoginPage.ts` and `web/pages/InventoryPage.ts`**
+- [ ] **Step 7: Implement `web/pages/LoginPage.ts` and `web/pages/InventoryPage.ts`**
 
 Exact signatures given in Interfaces above. `LoginPage.goto()` navigates to `BASE_URL` imported from `web/config.ts` (never a literal URL string). `LoginPage.login()` fills the username/password inputs and submits. `InventoryPage.isDisplayed()` checks `page.url().includes('inventory.html')`.
 
-- [ ] **Step 7: Implement `web/step-definitions/login.steps.ts`**
+- [ ] **Step 8: Implement `web/step-definitions/login.steps.ts`**
 
 Wire the 3 Gherkin steps to `LoginPage`/`InventoryPage`, constructing each page object from `this.page` (the `CustomWorld` instance). Use `node:assert/strict` for the `Then` assertion (`assert.ok(await inventoryPage.isDisplayed())`).
 
-- [ ] **Step 8: Run test to verify it passes**
+- [ ] **Step 9: Run test to verify it passes**
 
 Run: `npm run test:web`
 Expected: PASS — `1 scenario (1 passed)`, `3 steps (3 passed)`.
 
-- [ ] **Step 9: Commit**
+- [ ] **Step 10: Commit**
 
 ```bash
 git add cucumber.cjs web/ package.json package-lock.json
