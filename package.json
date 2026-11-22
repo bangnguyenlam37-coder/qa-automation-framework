@@ -1,0 +1,12 @@
+{
+  "name": "qa-automation-framework",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {},
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}
