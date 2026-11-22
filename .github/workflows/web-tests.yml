@@ -4,13 +4,13 @@ on:
   push:
     paths:
       - 'web/**'
-      - 'cucumber.cjs'
+      - 'cucumber.config.cjs'
       - 'package.json'
       - '.github/workflows/web-tests.yml'
   pull_request:
     paths:
       - 'web/**'
-      - 'cucumber.cjs'
+      - 'cucumber.config.cjs'
       - 'package.json'
       - '.github/workflows/web-tests.yml'
   workflow_dispatch:
