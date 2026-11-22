@@ -62,8 +62,8 @@ tải và cài, không cần cấu hình thêm ở bước này.
 1. Tải và cài [Android Studio](https://developer.android.com/studio).
 2. Mở Android Studio → **More Actions** → **Virtual Device Manager** →
    **Create Device**.
-3. Chọn một thiết bị mẫu (ví dụ Pixel 6), chọn system image **API level
-   30** (khớp với emulator dùng trong CI), để các tuỳ chọn khác mặc định.
+3. Chọn một thiết bị mẫu (ví dụ Pixel 6), chọn system image **API level 30**
+   (khớp với emulator dùng trong CI), để các tuỳ chọn khác mặc định.
 4. Khởi động thử emulator vừa tạo một lần để chắc nó boot được.
 
 ## 6. Cài Appium + driver UiAutomator2
