@@ -1,0 +1,45 @@
+name: Mobile Tests
+
+on:
+  push:
+    paths:
+      - 'mobile/**'
+      - 'package.json'
+      - '.github/workflows/mobile-tests.yml'
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'package.json'
+      - '.github/workflows/mobile-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  mobile-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm ci
+
+      - run: npx appium driver install uiautomator2
+
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          script: |
+            appium --log-timestamp --log-no-colors > appium.log 2>&1 &
+            npx wait-on tcp:4723 --timeout 60000
+            npm run test:mobile
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-test-report
+          path: reports/mobile/
