@@ -1,0 +1,38 @@
+name: Web Tests
+
+on:
+  push:
+    paths:
+      - 'web/**'
+      - 'cucumber.cjs'
+      - 'package.json'
+      - '.github/workflows/web-tests.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'cucumber.cjs'
+      - 'package.json'
+      - '.github/workflows/web-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  web-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run test:web
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-test-report
+          path: reports/web/
