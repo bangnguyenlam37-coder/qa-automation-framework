@@ -37,4 +37,4 @@ toàn bộ các case cũ.
 ## Tài liệu thiết kế đầy đủ
 
 Xem toàn bộ bối cảnh, mục tiêu, các phương án đã cân nhắc và quyết định kỹ
-thuật tại [spec gốc](../superpowers/specs/2026-11-22-qa-automation-framework-design.md).
+thuật tại [spec gốc](superpowers/specs/2026-11-22-qa-automation-framework-design.md).

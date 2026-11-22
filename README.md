@@ -16,6 +16,7 @@ Appium from scratch.
 
 ```bash
 npm install
+npx playwright install --with-deps chromium
 npm run test:web
 npm run test:mobile
 ```

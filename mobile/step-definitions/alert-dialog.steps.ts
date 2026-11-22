@@ -1,8 +1,8 @@
-import { Given, When, Then } from '@cucumber/cucumber'
+import { Given, When, Then } from '@wdio/cucumber-framework'
 import assert from 'node:assert/strict'
 import { AlertDialogsPage } from '../pages/AlertDialogsPage'
 
-Given('tôi mở màn hình {string} trong ApiDemos', async function (_screenName: string) {
+Given('tôi mở màn hình Alert Dialogs trong ApiDemos', async function () {
   const page = new AlertDialogsPage()
   await page.openAlertDialogs()
 })
@@ -24,5 +24,5 @@ When('tôi nhấn OK để đóng hộp thoại', async function () {
 
 Then('hộp thoại không còn hiển thị', async function () {
   const page = new AlertDialogsPage()
-  assert.ok(!(await page.isDialogVisible()))
+  assert.ok(await page.isDialogGone())
 })

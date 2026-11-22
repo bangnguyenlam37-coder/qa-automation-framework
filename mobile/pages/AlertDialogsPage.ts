@@ -15,7 +15,12 @@ export class AlertDialogsPage {
 
   async isDialogVisible(): Promise<boolean> {
     const dialogMessage = await $('android=new UiSelector().resourceId("android:id/message")')
-    return dialogMessage.isDisplayed()
+    return dialogMessage.waitForDisplayed({ timeout: 5000 }).catch(() => false)
+  }
+
+  async isDialogGone(): Promise<boolean> {
+    const dialogMessage = await $('android=new UiSelector().resourceId("android:id/message")')
+    return dialogMessage.waitForDisplayed({ timeout: 5000, reverse: true }).catch(() => false)
   }
 
   async confirmDialog(): Promise<void> {

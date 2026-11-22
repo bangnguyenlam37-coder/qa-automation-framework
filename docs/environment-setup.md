@@ -16,12 +16,25 @@ Trên Windows, mở PowerShell và chạy:
 systeminfo | findstr /i "Virtualization"
 ```
 
-Tìm dòng `Virtualization Enabled In Firmware: Yes` — nếu là `No`, cần vào
-BIOS/UEFI máy để bật (tìm mục tên "Intel VT-x", "AMD-V", hoặc
-"Virtualization Technology"), nhờ IT hỗ trợ nếu không chắc.
+Tìm dòng `Virtualization Enabled In Firmware: Yes`. Nếu máy đã bật sẵn
+Hyper-V hoặc Windows Hypervisor Platform từ trước, dòng này có thể **không
+hiện ra** — thay vào đó bạn sẽ thấy dòng `A hypervisor has been detected.
+Features required for Hyper-V will not be displayed.` Dòng đó **cũng là
+dấu hiệu tốt** (nghĩa là ảo hoá đã hoạt động), không phải lỗi — cứ tiếp
+tục các bước sau.
 
-Nếu dòng đó đã là `Yes` nhưng emulator vẫn chậm/bị ANR, Windows cần bật
-thêm tính năng **Windows Hypervisor Platform** (mở PowerShell với quyền
+Nếu không thấy cả hai dòng trên, hoặc thấy rõ ràng `No`, cần vào BIOS/UEFI
+máy để bật (tìm mục tên "Intel VT-x", "AMD-V", hoặc "Virtualization
+Technology"), nhờ IT hỗ trợ nếu không chắc.
+
+Kiểm tra xem tính năng **Windows Hypervisor Platform** của Windows đã bật
+chưa:
+
+```powershell
+Get-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform
+```
+
+Nếu `State` hiện `Disabled`, bật bằng lệnh sau (mở PowerShell với quyền
 **Run as Administrator**):
 
 ```powershell
@@ -29,9 +42,17 @@ Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All -NoRe
 ```
 
 Sau đó **khởi động lại máy** — bước này bắt buộc để tính năng có hiệu
-lực.
+lực. Nếu không bật tính năng này (hoặc tương đương), emulator sẽ chạy rất
+chậm và hay báo lỗi "System UI isn't responding".
 
-RAM khuyến nghị: tối thiểu 8GB, còn trống ít nhất 4GB khi chạy emulator.
+Kiểm tra RAM còn trống:
+
+```powershell
+systeminfo | findstr /C:"Total Physical Memory" /C:"Available Physical Memory"
+```
+
+RAM khuyến nghị: tổng tối thiểu 8GB, còn trống ít nhất 4GB khi chạy
+emulator.
 
 ## 2. Cài Node.js
 
@@ -66,17 +87,35 @@ tải và cài, không cần cấu hình thêm ở bước này.
    (khớp với emulator dùng trong CI), để các tuỳ chọn khác mặc định.
 4. Khởi động thử emulator vừa tạo một lần để chắc nó boot được.
 
-## 6. Cài Appium + driver UiAutomator2
+## 6. Thiết lập biến môi trường Android
+
+Cài Android Studio ở bước 5 **không** tự động khai báo các biến môi
+trường mà Appium cần để tìm SDK và Java. Thiết lập (thay `LNV` bằng tên
+user Windows của bạn nếu khác):
 
 ```powershell
-npm install -g appium
-appium driver install uiautomator2
+setx ANDROID_HOME "C:\Users\LNV\AppData\Local\Android\Sdk"
+setx JAVA_HOME "C:\Program Files\Microsoft\jdk-11.0.16.101-hotspot"
 ```
 
-(Hoặc cài cục bộ trong từng project qua `npx appium` — không bắt buộc cài
-global.)
+(Đường dẫn `JAVA_HOME` có thể khác tuỳ bản JDK đi kèm Android Studio — mở
+Android Studio → **Settings** → **Build Tools** → **Gradle** để xem
+đường dẫn JDK thật trên máy bạn.)
+
+**Đóng và mở lại terminal** để biến môi trường có hiệu lực, rồi kiểm tra:
+
+```powershell
+adb devices
+```
+
+Phải chạy được (không báo "command not found"). Danh sách thiết bị có
+thể trống nếu emulator chưa bật — vậy là bình thường ở bước này.
 
 ## 7. Lấy mã nguồn và cài dependencies
+
+Dự án này đã khai báo `appium` và `appium-uiautomator2-driver` sẵn trong
+`package.json` — bạn **không cần** cài Appium global hay chạy `driver
+install` thủ công, chỉ cần các lệnh dưới đây:
 
 ```powershell
 git clone <đường-dẫn-repo-trên-github>
@@ -84,6 +123,17 @@ cd qa-automation-framework
 npm install
 npx playwright install --with-deps chromium
 ```
+
+(`cd qa-automation-framework` chỉ là lệnh đổi thư mục làm việc trong
+terminal sang thư mục vừa `git clone` xuống.)
+
+Sau khi `npm install` xong, kiểm tra driver UiAutomator2 đã sẵn sàng:
+
+```powershell
+npx appium driver list --installed
+```
+
+Phải thấy dòng `uiautomator2 ... [installed (npm)]`.
 
 ## 8. Kiểm tra toàn bộ (end-to-end)
 

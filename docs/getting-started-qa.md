@@ -32,13 +32,45 @@ SDET/mentor cố định cho bước này.
 ## Giai đoạn 4: Tự viết step definition, page object, và thực hiện quy trình "tốt nghiệp"
 
 Đây là lúc bạn tự thực hiện trọn vẹn cơ chế đưa một test case thủ công đã
-ổn định vào bộ automation chuẩn. Các lệnh Git cần dùng, theo đúng thứ tự:
+ổn định vào bộ automation chuẩn.
+
+### Chuẩn bị Git (chỉ cần làm một lần duy nhất trên máy mới)
+
+Git cần biết bạn là ai trước khi cho phép commit — nếu bỏ qua bước này,
+lệnh `git commit` ở dưới sẽ báo lỗi:
+
+```powershell
+git config --global user.name "Tên của bạn"
+git config --global user.email "email-cua-ban@example.com"
+```
+
+Lần đầu `git push` lên GitHub, trình duyệt sẽ tự mở ra để bạn đăng nhập
+và cho phép Git kết nối với tài khoản GitHub của mình — làm theo hướng
+dẫn trên màn hình, chỉ cần làm một lần.
+
+### Các bước thực hiện, theo đúng thứ tự
+
+Trước khi bắt đầu việc mới, luôn cập nhật nhánh chính trước:
+
+```powershell
+git checkout main
+git pull
+```
+
+Tạo một nhánh riêng cho thay đổi của mình:
 
 ```powershell
 git checkout -b <ten-nhanh>
 ```
 
-Sau đó thêm/sửa file `.feature` và step definition liên quan, rồi:
+Sau đó thêm/sửa file `.feature` và step definition liên quan. Dùng lệnh
+sau để xem mình đã thay đổi những file nào:
+
+```powershell
+git status
+```
+
+Rồi lưu lại thay đổi:
 
 ```powershell
 git add <các-file-đã-sửa>
@@ -46,8 +78,13 @@ git commit -m "<mô-tả-ngắn-gọn-thay-đổi>"
 git push -u origin <ten-nhanh>
 ```
 
-Cuối cùng, mở một **Pull Request** trên GitHub từ nhánh vừa push vào
-nhánh chính.
+Mở trình duyệt vào trang GitHub của repo — sau khi push, GitHub thường tự
+hiện một nút **"Compare & pull request"**; bấm vào đó (hoặc vào tab
+**Pull requests** → **New pull request** nếu không thấy), điền mô tả
+ngắn gọn, rồi bấm **Create pull request**.
+
+Sau khi tự review xong (checklist bên dưới), vào lại trang Pull Request
+đó trên GitHub và bấm **Merge pull request** để hoàn tất.
 
 ### Checklist tự review trước khi merge PR của chính mình
 
