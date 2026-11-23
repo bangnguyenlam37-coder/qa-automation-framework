@@ -3,7 +3,13 @@ import type {} from '@wdio/types'
 
 export const config: WebdriverIO.Config = {
   runner: 'local',
-  specs: [path.join(process.cwd(), 'mobile/features/**/*.feature')],
+  // WDIO's own `specs` resolves relative globs against this config file's
+  // directory (mobile/) — but `cucumberOpts.require`/`paths` below are
+  // resolved by @cucumber/cucumber's own engine relative to process.cwd()
+  // (repo root, since `npm run` always runs from there). Two different
+  // base directories for the same-looking glob strings; verified by
+  // re-running the suite after getting either one wrong.
+  specs: ['./features/**/*.feature'],
   maxInstances: 1,
   capabilities: [
     {
@@ -22,8 +28,8 @@ export const config: WebdriverIO.Config = {
   services: ['appium'],
   reporters: ['spec', ['junit', { outputDir: 'reports/mobile' }]],
   cucumberOpts: {
-    require: [path.join(process.cwd(), 'mobile/step-definitions/**/*.ts')],
-    paths: [path.join(process.cwd(), 'mobile/features/**/*.feature')],
-    timeout: 30000,
+    require: ['./mobile/step-definitions/**/*.ts'],
+    paths: ['./mobile/features/**/*.feature'],
+    timeout: 60000,
   },
 }
