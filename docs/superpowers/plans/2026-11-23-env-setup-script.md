@@ -70,13 +70,14 @@ Expected: prints `C:\Users\LNV\AppData\Local\Android\Sdk` (this machine's real, 
 
 Signature: `function Set-AndroidEnvVars { param([Parameter(Mandatory)][string]$SdkPath, [Parameter(Mandatory)][string]$JavaHomePath) }` — checks `$env:ANDROID_HOME`/`$env:JAVA_HOME` (the current session's view, which already reflects whatever's persisted — this is also what matters practically, since that's what any script run afterward in the same session actually sees). For each: if already non-empty, write `Write-Host "$name already set to <value>, leaving it"` and skip; otherwise call `setx $name $value` (persists it for future sessions) **and** set `$env:$name = $value` (so it's usable immediately in *this* session too, without needing a new terminal), then write `Write-Host "$name set to $value"`. Returns nothing; behavior is observed via its `Write-Host` output.
 
-Run (overrides only this process's in-memory `$env:`, never touches the real persisted value — safe to run without cleanup):
+Run (fakes BOTH vars so neither branch calls the real `setx` — overrides only this process's in-memory `$env:`, never touches the real persisted value, safe to run without cleanup):
 ```powershell
 . .\scripts\setup-env.ps1
 $env:ANDROID_HOME = 'C:\fake\preexisting\sdk'
+$env:JAVA_HOME = 'C:\fake\preexisting\jdk'
 Set-AndroidEnvVars -SdkPath 'C:\should\not\be\used' -JavaHomePath 'C:\should\not\be\used'
 ```
-Expected: output contains "ANDROID_HOME already set to C:\fake\preexisting\sdk, leaving it" — proving the function reads `$env:ANDROID_HOME` (not a different persistence tier the test can't safely fake) and never calls `setx` for it.
+Expected: output contains "ANDROID_HOME already set to C:\fake\preexisting\sdk, leaving it" and "JAVA_HOME already set to C:\fake\preexisting\jdk, leaving it" — proving the function reads `$env:ANDROID_HOME`/`$env:JAVA_HOME` (not a different persistence tier the test can't safely fake) and never calls `setx` for either one.
 
 - [ ] **Step 4: Write `Install-CmdlineToolsIfMissing` and `New-AvdIfMissing`, verify both report "already present" on this machine**
 
