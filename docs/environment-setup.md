@@ -4,6 +4,11 @@ Tài liệu này giả định bạn **chưa từng dùng terminal, Git, hay cà
 cụ lập trình** — làm theo đúng thứ tự, mỗi bước có cách kiểm tra đã làm
 đúng chưa.
 
+QA có thể chạy `powershell -File scripts\setup-env.ps1` để tự động hoá các
+bước có thể tự động hoá được trong tài liệu này (biến môi trường,
+cmdline-tools, AVD, `npm install`); các bước còn lại (cài Node.js/Git/
+Android Studio) script sẽ tự dừng và nhắc làm thủ công nếu thiếu.
+
 ## 1. Kiểm tra cấu hình máy (bắt buộc làm trước khi cài gì khác)
 
 Android emulator cần máy đủ RAM và **đã bật ảo hoá phần cứng** — nếu
@@ -83,7 +88,7 @@ tải và cài, không cần cấu hình thêm ở bước này.
 1. Tải và cài [Android Studio](https://developer.android.com/studio).
 2. Mở Android Studio → **More Actions** → **Virtual Device Manager** →
    **Create Device**.
-3. Chọn một thiết bị mẫu (ví dụ Pixel 6), chọn system image **API level 30**
+3. Chọn một thiết bị mẫu (ví dụ Pixel 6), chọn system image **API level 33**
    (khớp với emulator dùng trong CI), để các tuỳ chọn khác mặc định.
 4. Khởi động thử emulator vừa tạo một lần để chắc nó boot được.
 
