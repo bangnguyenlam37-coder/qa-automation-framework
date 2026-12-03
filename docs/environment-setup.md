@@ -4,10 +4,19 @@ Tài liệu này giả định bạn **chưa từng dùng terminal, Git, hay cà
 cụ lập trình** — làm theo đúng thứ tự, mỗi bước có cách kiểm tra đã làm
 đúng chưa.
 
-QA có thể chạy `powershell -File scripts\setup-env.ps1` để tự động hoá các
-bước có thể tự động hoá được trong tài liệu này (biến môi trường,
-cmdline-tools, AVD, `npm install`); các bước còn lại (cài Node.js/Git/
-Android Studio) script sẽ tự dừng và nhắc làm thủ công nếu thiếu.
+Sau khi làm xong các bước 2–4 (cài Node.js, Git, trình soạn thảo) và bước
+7 (`git clone` dự án), bạn có thể chạy script `scripts/setup-env.ps1` từ
+thư mục gốc của dự án để tự động hoá các bước còn lại có thể tự động hoá
+được (biến môi trường, cmdline-tools, AVD, `npm install`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\setup-env.ps1
+```
+
+Các bước script không tự làm được (cài Node.js/Git/Android Studio) nó sẽ
+tự dừng và nhắc làm thủ công nếu thiếu — lúc đó quay lại làm theo các mục
+bên dưới. Sau khi script chạy xong, **đóng và mở lại terminal** trước khi
+chạy test (xem lý do ở mục 6).
 
 ## 1. Kiểm tra cấu hình máy (bắt buộc làm trước khi cài gì khác)
 
@@ -89,7 +98,9 @@ tải và cài, không cần cấu hình thêm ở bước này.
 2. Mở Android Studio → **More Actions** → **Virtual Device Manager** →
    **Create Device**.
 3. Chọn một thiết bị mẫu (ví dụ Pixel 6), chọn system image **API level 33**
-   (khớp với emulator dùng trong CI), để các tuỳ chọn khác mặc định.
+   (khớp với AVD mà `scripts/setup-env.ps1` tạo; CI dùng API 30 riêng, vì
+   CI tự tải system image mới mỗi lần chạy nên không phụ thuộc máy QA), để
+   các tuỳ chọn khác mặc định.
 4. Khởi động thử emulator vừa tạo một lần để chắc nó boot được.
 
 ## 6. Thiết lập biến môi trường Android
