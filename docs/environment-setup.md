@@ -116,7 +116,17 @@ setx JAVA_HOME "C:\Program Files\Microsoft\jdk-11.0.16.101-hotspot"
 
 (Đường dẫn `JAVA_HOME` có thể khác tuỳ bản JDK đi kèm Android Studio — mở
 Android Studio → **Settings** → **Build Tools** → **Gradle** để xem
-đường dẫn JDK thật trên máy bạn.)
+đường dẫn JDK thật trên máy bạn. Mục "Gradle JDK" chỉ hiện khi đang mở
+một project, nếu chưa có project nào mở, bạn có thể dùng tạm một JDK độc
+lập khác đã cài trên máy — kiểm tra bằng
+`Split-Path (Split-Path (Get-Command java).Source -Parent) -Parent`.)
+
+`ANDROID_HOME` không tự thêm `adb` vào `PATH` — cần thêm thủ công
+thư mục `platform-tools` bên trong nó:
+
+```powershell
+[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','User') + ';' + $env:ANDROID_HOME + '\platform-tools', 'User')
+```
 
 **Đóng và mở lại terminal** để biến môi trường có hiệu lực, rồi kiểm tra:
 
