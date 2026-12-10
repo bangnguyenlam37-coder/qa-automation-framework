@@ -79,6 +79,24 @@ node -v
 
 Kết quả phải hiển thị một số bắt đầu bằng `v22` trở lên.
 
+Nếu chạy `npm install` (ở bước 7) báo lỗi dạng `npm.ps1 cannot be loaded
+... is not digitally signed` — đây là PowerShell chặn chạy file `.ps1`
+chưa ký số, không phải lỗi của project (npm trên Windows có một wrapper
+`npm.ps1`). Sửa bằng cách cho phép chạy script do máy tự có (không cần
+quyền admin):
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+Kiểm tra lại:
+
+```powershell
+Get-ExecutionPolicy -Scope CurrentUser
+```
+
+phải ra `RemoteSigned`.
+
 ## 3. Cài Git
 
 Tải tại [git-scm.com](https://git-scm.com). Kiểm tra:
@@ -139,19 +157,76 @@ thể trống nếu emulator chưa bật — vậy là bình thường ở bư�
 
 ## 7. Lấy mã nguồn và cài dependencies
 
-Dự án này đã khai báo `appium` và `appium-uiautomator2-driver` sẵn trong
-`package.json` — bạn **không cần** cài Appium global hay chạy `driver
-install` thủ công, chỉ cần các lệnh dưới đây:
+### 7.1. Lấy mã nguồn
 
 ```powershell
 git clone <đường-dẫn-repo-trên-github>
 cd qa-automation-framework
-npm install
-npx playwright install --with-deps chromium
 ```
 
 (`cd qa-automation-framework` chỉ là lệnh đổi thư mục làm việc trong
 terminal sang thư mục vừa `git clone` xuống.)
+
+### 7.2. Dependencies thực chất gồm những gì (làm thủ công nếu bắt đầu từ project trống)
+
+Nếu bắt đầu từ một project Node hoàn toàn trống (không có sẵn
+`package.json` như repo này), các lệnh thủ công sẽ là:
+
+1. Khởi tạo project:
+
+   ```powershell
+   npm init -y
+   ```
+
+2. Cài Appium (công cụ điều khiển thiết bị/emulator):
+
+   ```powershell
+   npm install --save-dev appium
+   ```
+
+3. Cài driver UiAutomator2 (phần Appium dùng để nói chuyện với Android) —
+   có 2 cách khác nhau:
+
+   - **Cách phổ biến trong hầu hết tài liệu Appium:**
+     `npx appium driver install uiautomator2` — tải driver về và lưu vào
+     thư mục cấu hình riêng của Appium (`~/.appium`), không ghi gì vào
+     `package.json`.
+   - **Cách dự án này chọn:**
+     `npm install --save-dev appium-uiautomator2-driver` — khai báo driver
+     thẳng vào `package.json` như một thư viện bình thường, Appium tự
+     nhận ra mà không cần chạy `driver install` riêng. Lý do chọn cách
+     này: chạy `appium driver install uiautomator2` trong CI từng gây lỗi
+     fatal vì driver bị cài trùng 2 lần (một lần qua npm, một lần qua
+     Appium tự tải) xung đột nhau.
+
+4. Cài WebdriverIO + Cucumber (framework viết test BDD, điều khiển
+   Appium):
+
+   ```powershell
+   npm install --save-dev webdriverio @wdio/cli @wdio/local-runner @wdio/cucumber-framework @wdio/appium-service @wdio/globals @wdio/spec-reporter @wdio/junit-reporter
+   ```
+
+5. Cài Playwright + Cucumber (cho phần test web):
+
+   ```powershell
+   npm install --save-dev playwright @cucumber/cucumber typescript ts-node @types/node
+   npx playwright install --with-deps chromium
+   ```
+
+### 7.3. Trong repo này, chỉ cần chạy
+
+`package.json` của repo **đã khai báo sẵn** toàn bộ thư viện ở mục 7.2
+làm `devDependencies` — nên không cần tự gõ từng lệnh `npm install
+--save-dev ...` ở trên, chỉ cần:
+
+```powershell
+npm install
+npx playwright install --with-deps chromium
+```
+
+Lệnh `npm install` này thực chất tương đương với việc chạy tay cả 4 lệnh
+cài đặt ở mục 7.2 — vì tất cả thư viện đó đã được liệt kê sẵn trong
+`package.json`.
 
 Sau khi `npm install` xong, kiểm tra driver UiAutomator2 đã sẵn sàng:
 
@@ -163,7 +238,24 @@ Phải thấy dòng `uiautomator2 ... [installed (npm)]`.
 
 ## 8. Kiểm tra toàn bộ (end-to-end)
 
-1. Khởi động Android emulator đã tạo ở bước 5.
+1. Khởi động Android emulator đã tạo ở bước 5. Có thể mở qua giao diện
+   Android Studio (Virtual Device Manager), hoặc chạy thẳng từ dòng lệnh
+   mà không cần mở Android Studio:
+
+   ```powershell
+   & "$env:ANDROID_HOME\emulator\emulator.exe" -list-avds
+   Start-Process "$env:ANDROID_HOME\emulator\emulator.exe" -ArgumentList "-avd <tên-avd-lấy-từ-lệnh-trên>"
+   ```
+
+   Chờ emulator boot xong hoàn toàn trước khi chạy test:
+
+   ```powershell
+   adb wait-for-device
+   adb shell getprop sys.boot_completed
+   ```
+
+   phải trả về `1`.
+
 2. Chạy:
 
 ```powershell
